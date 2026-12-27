@@ -1,0 +1,27 @@
+#!/bin/sh -e
+cat > config.mak <<EOF
+prefix = /usr
+sysconfdir = /etc
+CFLAGS = -O2
+NO_REGEX = NeedsStartEnd
+NO_RUST = 1
+NO_PERL = 1
+NO_PYTHON = 1
+NO_TCLTK = 1
+NO_GETTEXT = 1
+NO_EXPAT = 1
+NO_GITWEB = 1
+SKIP_DASHED_BUILT_INS = 1
+INSTALL_SYMLINKS = 1
+NO_INSTALL_HARDLINKS = 1
+EOF
+sed -i "s|xof -|xf -|" templates/Makefile
+make -j$(nproc)
+make strip
+make DESTDIR="$1" install
+cd "$1/usr/bin"
+rm -f git-shell git-cvsserver scalar
+cd "$1/usr/libexec/git-core"
+rm -f scalar git-shell git-daemon git-http-backend git-http-fetch git-imap-send
+rm -f git-cvs* git-archimport git-svn git-p4 git-send-email git-instaweb
+rm -rf "$1/usr/share/bash-completion"

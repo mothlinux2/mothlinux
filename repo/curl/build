@@ -1,0 +1,24 @@
+#!/bin/sh -e
+./configure --prefix=/usr \
+--with-openssl \
+--with-ca-bundle=/etc/ssl/cert.pem \
+--without-ca-path \
+--without-libpsl \
+--disable-static \
+--disable-manual \
+--disable-docs \
+--disable-dict \
+--disable-file \
+--disable-ftp \
+--disable-gopher \
+--disable-imap \
+--disable-ipfs \
+--disable-ldap \
+--disable-mqtt \
+--disable-pop3 \
+--disable-rtsp \
+--disable-smtp \
+--disable-telnet \
+--disable-tftp
+make -j$(nproc)
+make DESTDIR="$1" install

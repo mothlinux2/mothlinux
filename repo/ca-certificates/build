@@ -1,0 +1,4 @@
+#!/bin/sh -e
+mkdir -p "$1/etc/ssl"
+cp certifi/cacert.pem "$1/etc/ssl/cert.pem"
+chmod 644 "$1/etc/ssl/cert.pem"
