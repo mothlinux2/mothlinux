@@ -84,7 +84,7 @@ URLs of the form `git+URL#COMMIT` are fetched with git instead. emperor clones t
 
 On failure it exits with status 1.
 
-MothLinux itself has no `curl` or `git` yet, so sources are currently downloaded on the host system before building inside Moth.
+MothLinux has its own `curl`, `git` and CA certificates, so it can download all sources by itself. Inside `moth-enter` there is no network setup, there the sources still have to be downloaded on the host system first.
 
 ### emperor-verify
 
@@ -194,7 +194,6 @@ The last line removes the shared index of the info pages. Several packages would
 ## Roadmap
 
 - Dependencies between packages
-- Downloads over https inside MothLinux (curl and certificates)
 - Installation on real hardware, by hand from a stage tarball (the kernel config still lacks NVMe support)
 
 ## About MothLinux
@@ -207,7 +206,7 @@ MothLinux is a from-scratch, source-based distribution:
 - **Shell:** oksh, also as `/bin/sh`
 - **Init:** luna, a small PID 1 written in C that comes with its own service supervision.
 - **Login:** sphinx, written in C
-- **Network:** io, a small DHCP client written in C
+- **Network:** io, a small DHCP client written in C, plus curl (only HTTP and HTTPS), git and the CA certificates from Mozilla
 - **Package manager:** emperor
 - **Toolchain:** GCC 16.2 (C and C++), binutils 2.47
 - **Kernel:** Linux longterm (6.18)
