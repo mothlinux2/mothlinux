@@ -4,7 +4,7 @@
 
 emperor is written in C. It is a handful of tiny programs, each doing one job, chained together by a main command. They hand the heavy lifting to standard tools such as `cp`, `tar`, `curl` and `sha256sum`. Recipes and the package database are plain text files. The design follows the Unix philosophy and is inspired by [KISS Linux](https://kisslinux.github.io/)'s `kiss`.
 
-> **Status:** prototype. MothLinux builds itself, including its kernel and compiler, and boots in QEMU. It has not been installed on real hardware yet, there is no installer, and root has no password. emperor has no dependency handling yet and expects a fixed directory layout under `/moth`.
+> **Status:** prototype. MothLinux builds itself, including its kernel and compiler, and boots in QEMU. It has not been installed on real hardware yet, there is no installer, and root has no password. emperor expects a fixed directory layout under `/moth`.
 
 ## Quick start
 
@@ -38,7 +38,7 @@ fetch  ->  verify  ->  build  ->  install
 
 | Command | What it does |
 | --- | --- |
-| `emperor install PKG...` | Runs fetch (if needed), verify, build and install for each `PKG` |
+| `emperor install PKG...` | Runs fetch (if needed), verify, build and install for each `PKG`, and first for everything it needs that is missing |
 | `emperor remove PKG...` | Removes installed packages |
 | `emperor list` | Lists the installed packages with their versions |
 | `emperor outdated` | Lists installed packages whose recipe has a different version |
@@ -62,11 +62,13 @@ The main command. It reads the first argument and dispatches to the matching hel
 
 - `install`: if the recipe has a `sources` file and the archive is not yet in `/moth/sources`, it calls `emperor-fetch`. Then it runs `emperor-verify`, `emperor-build` and `emperor-install`.
 - Recipes without a `sources` file (for example `baselayout`) skip fetch and verify.
-- `install` takes several packages. It first checks that every recipe exists, so a typo stops it before anything is built.
+- `install` takes several packages. Before it builds anything, it reads the `depends` files and prints a plan, for example `plan: ca-certificates perl openssl zlib curl git` for `emperor install git` on a system that has none of them.
+- Packages that are already installed are left alone, unless you name them yourself.
+- A missing recipe, or packages that need each other in a circle, stop it before anything is built.
 - `remove`: runs `emperor-remove` for each package.
 - `list`, `outdated`, `upgrade`, `search`, `info`, `files` and `owns` hand over to the helper of the same name, for example `emperor-list`.
 
-`outdated` compares with the recipes in `/moth/repo`. It does not look for new releases on the internet. `upgrade` passes that list on to `emperor install`.
+`outdated` compares with the recipes in `/moth/repo`. It does not look for new releases on the internet. `upgrade` passes that list on to `emperor install`, which puts it in the right order.
 
 ### emperor-fetch
 
@@ -154,7 +156,10 @@ A recipe is a directory `/moth/repo/PKG` with a few plain text files:
 | `build` | yes | Executable `sh` script that installs into `$1` | `make DESTDIR="$1" install` |
 | `sources` | no | Download URL of the source archive, or `git+URL#COMMIT` | `https://ftp.gnu.org/gnu/hello/hello-2.12.1.tar.gz` |
 | `checksums` | with `sources` | SHA256 of the archive (64 hex characters) | `8d99142a...db20` |
+| `depends` | no | Packages that have to be installed first, one name per line | `zlib` |
 | `files/` | no | Extra files copied into the build directory | `files/etc/passwd` |
+
+`depends` holds what a package needs to build and to run. The basic tools (compiler, `make`, musl, the shell and the usual commands) are not listed, emperor takes them for granted.
 
 ### Example: hello
 
@@ -193,7 +198,7 @@ The last line removes the shared index of the info pages. Several packages would
 
 ## Roadmap
 
-- Dependencies between packages
+- A warning when `emperor remove` deletes something another package still needs
 - Installation on real hardware, by hand from a stage tarball (the kernel config still lacks NVMe support)
 
 ## About MothLinux
