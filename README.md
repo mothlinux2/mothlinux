@@ -243,13 +243,13 @@ If luna ever fails to start, the kernel parameter `init=/bin/sh` opens a root sh
 
 ### sphinx
 
-sphinx is the login of MothLinux, one small C program in `repo/sphinx/files`. luna starts it on the screen (`tty1`) through `getty`. It asks for name and password, compares the password with the hash in `/etc/shadow`, switches to the user and then becomes the user's shell.
+sphinx is the login of MothLinux, one small C program in `repo/sphinx/files`. luna starts it on the screen (`tty1`) and on the serial console (`ttyS0`) through `getty`. It asks for name and password, compares the password with the hash in `/etc/shadow`, switches to the user and then becomes the user's shell.
 
 - Accounts without a password are refused, so `root` needs one before the first boot. Set it with `passwd` inside `moth-enter`.
 - A password can have up to 127 characters. Anything longer is refused, not cut off.
 - After a wrong password sphinx waits two seconds.
 
-The serial console (`ttyS0`) still uses `login` from ubase. sphinx does not write a login record, so `who` does not list its users.
+sphinx does not write a login record, so `who` does not list its users.
 
 ### io
 
