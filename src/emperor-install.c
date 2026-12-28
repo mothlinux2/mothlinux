@@ -36,6 +36,29 @@ int same (char *a, char *b)
     return run(cmp) == 0;
 }
 
+/* hard links, one file with several names copied only once */
+
+int link_again(ino_t ino, char *to)
+{
+    static ino_t inode[2000];
+    static char *first[2000];
+    static int count = 0;
+    char tmp[4200];
+
+    snprintf(tmp, sizeof tmp, "%s.emperor-tmp", to);
+    remove(tmp);
+    for (int i = 0; i < count; i++)
+        if (inode[i] == ino)
+            return link(first[i], tmp) == 0 && rename(tmp, to) == 0;
+
+    if (count < 2000) {
+        inode[count] = ino;
+        first[count] = strdup(to);
+        count++;
+    }
+    return 0;
+}
+
 /* nftw calls this for every file and folder of the package */
 
 int visit(const char *name, const struct stat *st, int type, struct FTW *ftw)
@@ -70,7 +93,8 @@ int visit(const char *name, const struct stat *st, int type, struct FTW *ftw)
         strcat(to, ".new");
     }
 }
-
+    if (st->st_nlink > 1 && link_again(st->st_ino, to))
+        return 0;
     return copy(path, to);
 }
 
