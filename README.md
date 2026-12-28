@@ -118,7 +118,7 @@ emperor-install PKG
 
 1. Checks that `/moth/pkg/PKG` exists (the package was built).
 2. Creates the directories that are missing in the target system, with the permissions they have in the package.
-3. Copies every file and symlink with `cp -a` to a temporary name next to its destination and then renames it. The old file is replaced in one step, so nothing ever sees half a file. This also works for programs and libraries that are in use.
+3. Copies every file and symlink with `cp -a` to a temporary name next to its destination and then renames it. The old file is replaced in one step, so nothing ever sees half a file. This also works for programs and libraries that are in use. Hard links (one file with several names, like `perl` and `perl5.44.0`) are copied once and linked for every other name, so they take up space only once.
 4. Writes the list of all files and symlinks to `/var/db/emperor/PKG/manifest` in the target system. Directories are left out because packages share them.
 5. Saves the package's original `/etc` files to `/var/db/emperor/PKG/etc`.
 6. Runs `emperor-clean`, which deletes files that only the old version had. Files in `/etc` and files that another package also lists are kept.
