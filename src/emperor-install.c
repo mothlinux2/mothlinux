@@ -69,6 +69,10 @@ int visit(const char *name, const struct stat *st, int type, struct FTW *ftw)
 
     (void)ftw;
     snprintf(to, sizeof to, "%s%s", root, path + 1);
+    if (strlen(to) > 4000) {
+        fprintf(stderr, "error: path too long: %s\n", path);
+        return 1;
+    }
 
     if (type == FTW_D) {
         if (stat(to, &there) == 0)

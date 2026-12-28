@@ -2,7 +2,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "common.h"
-#define VERSION "0.0.4"
+#define VERSION "0.0.5"
 
 static char *plan[500];
 static int count;
