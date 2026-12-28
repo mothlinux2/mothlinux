@@ -1,2 +1,3 @@
 #!/bin/sh
-exec getty /dev/ttyS0 xterm-256color
+exec getty /dev/ttyS0 xterm-256color /sbin/sphinx
+
