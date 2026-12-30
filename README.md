@@ -49,9 +49,9 @@ fetch  ->  verify  ->  build  ->  install
 | `emperor files PKG...` | Lists the files of an installed package |
 | `emperor owns FILE` | Shows which package a file belongs to (full path, for example `/sbin/init`) |
 | `emperor version` | Shows the version of emperor |
-| `emperor-fetch URL` | Downloads `URL` into `/moth/sources` |
-| `emperor-verify FILE SHA256` | Checks that `FILE` has the expected SHA256 checksum |
-| `emperor-build PKG` | Builds `PKG` from its recipe into a staging directory |
+| `emperor fetch URL` | Downloads `URL` into `/moth/sources` |
+| `emperor verify FILE SHA256` | Checks that `FILE` has the expected SHA256 checksum |
+| `emperor build PKG` | Builds `PKG` from its recipe into a staging directory |
 | `emperor-install PKG` | Copies a built package into the target system and records it |
 | `emperor-clean PKG` | Deletes files that only the old version of a package had (called by `emperor-install`) |
 | `emperor-remove PKG` | Deletes the files of an installed package |
@@ -68,14 +68,14 @@ The main command. It reads the first argument and dispatches to the matching hel
 - A missing recipe, or packages that need each other in a circle, stop it before anything is built.
 - `remove`: runs `emperor-remove` for each package. A package that another installed package still needs is not removed. To remove both, name the one that needs it first, for example `emperor remove less ncurses`.
 - `lamp-remove`: like `remove`, but without that check. Packages that needed the removed one may stop working.
-- `list`, `outdated`, `upgrade`, `search`, `info`, `files` and `owns` hand over to the helper of the same name, for example `emperor-list`.
+- `list`, `outdated`, `upgrade`, `search`, `info`, `files`, `owns`, `build`, `fetch` and `verify` hand over to the helper of the same name, for example `emperor-list`.
 
 `outdated` compares with the recipes in `/moth/repo`. It does not look for new releases on the internet. `upgrade` passes that list on to `emperor install`, which puts it in the right order.
 
-### emperor-fetch
+### emperor fetch
 
 ```sh
-emperor-fetch URL
+emperor fetch URL
 ```
 
 Downloads a file into `/moth/sources` with `curl -fLO`:
@@ -90,18 +90,18 @@ On failure it exits with status 1.
 
 MothLinux has its own `curl`, `git` and CA certificates, so it can download all sources by itself. Inside `moth-enter` there is no network setup, there the sources still have to be downloaded on the host system first.
 
-### emperor-verify
+### emperor verify
 
 ```sh
-emperor-verify FILE SHA256
+emperor verify FILE SHA256
 ```
 
 Computes the SHA256 checksum of `FILE` and compares it with the expected value from the recipe's `checksums` file. A single changed byte gives a completely different checksum, so this catches broken downloads and tampered files. On mismatch it prints an error and exits with status 1.
 
-### emperor-build
+### emperor build
 
 ```sh
-emperor-build PKG
+emperor build PKG
 ```
 
 1. Checks that `/moth/repo/PKG` exists.
