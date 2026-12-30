@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include "common.h"
-#define VERSION "0.0.7"
+#define VERSION "0.0.8"
 
 static char *plan[500];
 static int count;
@@ -87,7 +87,7 @@ int add(char *pkg, char *asked[], int depth)
 
 int main(int argc, char *argv[])
 {
-    char *simple[] = { "list", "outdated", "search", "info", "files", "owns", "upgrade" };
+    char *simple[] = { "list", "outdated", "search", "info", "files", "owns", "upgrade", "build", "fetch", "verify" };
     char path[4096];
 
     if (argc > 2 && strcmp(argv[1], "install") == 0) {
@@ -126,7 +126,7 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    for (int i = 0; argc > 1 && i < 7; i++) {
+    for (int i = 0; argc > 1 && i < 10; i++) {
         if (strcmp(argv[1], simple[i]) == 0) {
             snprintf(path, sizeof path, "emperor-%s", argv[1]);
             argv[1] = path;
@@ -136,5 +136,6 @@ int main(int argc, char *argv[])
 
     fprintf(stderr, "usage: emperor install|remove|lamp-remove|info|files|search|owns NAME...\n");
     fprintf(stderr, "       emperor list|outdated|upgrade|version\n");
+    fprintf(stderr, "       emperor build PKG | fetch URL | verify FILE SHA256\n");
     return 1;
 }
