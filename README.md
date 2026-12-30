@@ -39,7 +39,8 @@ fetch  ->  verify  ->  build  ->  install
 | Command | What it does |
 | --- | --- |
 | `emperor install PKG...` | Runs fetch (if needed), verify, build and install for each `PKG`, and first for everything it needs that is missing |
-| `emperor remove PKG...` | Removes installed packages |
+| `emperor remove PKG...` | Removes installed packages, unless another one still needs them |
+| `emperor lamp-remove PKG...` | Removes them anyway |
 | `emperor list` | Lists the installed packages with their versions |
 | `emperor outdated` | Lists installed packages whose recipe has a different version |
 | `emperor upgrade` | Installs every package that `emperor outdated` lists |
@@ -66,6 +67,7 @@ The main command. It reads the first argument and dispatches to the matching hel
 - Packages that are already installed are left alone, unless you name them yourself.
 - A missing recipe, or packages that need each other in a circle, stop it before anything is built.
 - `remove`: runs `emperor-remove` for each package. A package that another installed package still needs is not removed. To remove both, name the one that needs it first, for example `emperor remove less ncurses`.
+- `lamp-remove`: like `remove`, but without that check. Packages that needed the removed one may stop working.
 - `list`, `outdated`, `upgrade`, `search`, `info`, `files` and `owns` hand over to the helper of the same name, for example `emperor-list`.
 
 `outdated` compares with the recipes in `/moth/repo`. It does not look for new releases on the internet. `upgrade` passes that list on to `emperor install`, which puts it in the right order.
@@ -134,7 +136,7 @@ The target system is `/moth/root`, unless `EMPEROR_ROOT` is set. Inside MothLinu
 emperor-remove PKG
 ```
 
-First checks the `depends` files of all other installed packages. If one of them lists the package, `emperor-remove` prints for example `error: less needs ncurses` and deletes nothing. `EMPEROR_FORCE=1 emperor remove ncurses` skips this check and removes it anyway. After the check it reads the package's `manifest`, deletes those files and symlinks from the target system, and then removes the package's database entry. Files that another installed package also lists are kept. Directories are kept too, because other packages may still use them. `EMPEROR_ROOT` works the same way as for `emperor-install`.
+First checks the `depends` files of all other installed packages. If one of them lists the package, `emperor-remove` prints for example `error: less needs ncurses` and deletes nothing. `emperor lamp-remove ncurses` skips this check (it sets `EMPEROR_FORCE=1`). After the check it reads the package's `manifest`, deletes those files and symlinks from the target system, and then removes the package's database entry. Files that another installed package also lists are kept. Directories are kept too, because other packages may still use them. `EMPEROR_ROOT` works the same way as for `emperor-install`.
 
 Removing core packages (`musl`, `sbase`, `ubase`, `oksh`, `baselayout`, `luna`, `sphinx`) leaves the system unusable.
 
