@@ -106,3 +106,27 @@ int run(char *argv[])
         return 1;
     return status != 0;
 }
+
+/* checks if any installed package still needs pkg, the package to be removed */
+
+int needed(const char *root, const char *pkg)
+{
+    char path[4096];
+    struct dirent *d;
+    int found = 0;
+
+    snprintf(path, sizeof path, "%s" DB, root);
+    DIR *dir = opendir(path);
+
+    if (dir == NULL)
+        return 0;
+    while ((d = readdir(dir)) != NULL) {
+        snprintf(path, sizeof path, REPO "/%s/depends", d->d_name);
+        if (strcmp(d->d_name, pkg) != 0 && has_line(path, pkg)) {
+            fprintf(stderr, "error: %s needs %s\n", d->d_name, pkg);
+            found = 1;
+        }
+    }
+    closedir(dir);
+    return found;
+}

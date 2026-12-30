@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include "common.h"
-#define VERSION "0.0.6"
+#define VERSION "0.0.7"
 
 static char *plan[500];
 static int count;
@@ -105,6 +106,11 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    if (argc > 2 && strcmp(argv[1], "lamp-remove") == 0) {
+        setenv("EMPEROR_FORCE", "1", 1);
+        argv[1] = "remove";
+    }
+
     if (argc > 2 && strcmp(argv[1], "remove") == 0) {
         for (int i = 2; i < argc; i++) {
             char *delete[] = { "emperor-remove", argv[i], NULL };
@@ -128,7 +134,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    fprintf(stderr, "usage: emperor install|remove|info|files|search|owns NAME...\n");
+    fprintf(stderr, "usage: emperor install|remove|lamp-remove|info|files|search|owns NAME...\n");
     fprintf(stderr, "       emperor list|outdated|upgrade|version\n");
     return 1;
 }

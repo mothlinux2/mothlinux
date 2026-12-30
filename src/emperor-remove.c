@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "common.h"
 
 int main(int argc, char *argv[])
@@ -22,6 +23,9 @@ int main(int argc, char *argv[])
         fprintf(stderr, "error: %s is not installed\n", pkg);
         return 1;
     }
+
+    if (getenv("EMPEROR_FORCE") == NULL && needed(root, pkg))
+        return 1;
 
     while (fgets(line, sizeof line, f) != NULL) {
         line[strcspn(line, "\n")] = '\0';
