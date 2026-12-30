@@ -134,7 +134,7 @@ The target system is `/moth/root`, unless `EMPEROR_ROOT` is set. Inside MothLinu
 emperor-remove PKG
 ```
 
-First checks the `depends` files of all other installed packages. If one of them lists the package, `emperor-remove` prints for example `error: less needs ncurses` and deletes nothing. Otherwise it reads the package's `manifest`, deletes those files and symlinks from the target system, and then removes the package's database entry. Files that another installed package also lists are kept. Directories are kept too, because other packages may still use them. `EMPEROR_ROOT` works the same way as for `emperor-install`.
+First checks the `depends` files of all other installed packages. If one of them lists the package, `emperor-remove` prints for example `error: less needs ncurses` and deletes nothing. `EMPEROR_FORCE=1 emperor remove ncurses` skips this check and removes it anyway. After the check it reads the package's `manifest`, deletes those files and symlinks from the target system, and then removes the package's database entry. Files that another installed package also lists are kept. Directories are kept too, because other packages may still use them. `EMPEROR_ROOT` works the same way as for `emperor-install`.
 
 Removing core packages (`musl`, `sbase`, `ubase`, `oksh`, `baselayout`, `luna`, `sphinx`) leaves the system unusable.
 
