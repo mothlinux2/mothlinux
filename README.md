@@ -65,7 +65,7 @@ The main command. It reads the first argument and dispatches to the matching hel
 - `install` takes several packages. Before it builds anything, it reads the `depends` files and prints a plan, for example `plan: ca-certificates perl openssl zlib curl git` for `emperor install git` on a system that has none of them.
 - Packages that are already installed are left alone, unless you name them yourself.
 - A missing recipe, or packages that need each other in a circle, stop it before anything is built.
-- `remove`: runs `emperor-remove` for each package.
+- `remove`: runs `emperor-remove` for each package. A package that another installed package still needs is not removed. To remove both, name the one that needs it first, for example `emperor remove less ncurses`.
 - `list`, `outdated`, `upgrade`, `search`, `info`, `files` and `owns` hand over to the helper of the same name, for example `emperor-list`.
 
 `outdated` compares with the recipes in `/moth/repo`. It does not look for new releases on the internet. `upgrade` passes that list on to `emperor install`, which puts it in the right order.
@@ -134,7 +134,7 @@ The target system is `/moth/root`, unless `EMPEROR_ROOT` is set. Inside MothLinu
 emperor-remove PKG
 ```
 
-Reads the package's `manifest`, deletes those files and symlinks from the target system, and then removes the package's database entry. Files that another installed package also lists are kept. Directories are kept too, because other packages may still use them. `EMPEROR_ROOT` works the same way as for `emperor-install`.
+First checks the `depends` files of all other installed packages. If one of them lists the package, `emperor-remove` prints for example `error: less needs ncurses` and deletes nothing. Otherwise it reads the package's `manifest`, deletes those files and symlinks from the target system, and then removes the package's database entry. Files that another installed package also lists are kept. Directories are kept too, because other packages may still use them. `EMPEROR_ROOT` works the same way as for `emperor-install`.
 
 Removing core packages (`musl`, `sbase`, `ubase`, `oksh`, `baselayout`, `luna`, `sphinx`) leaves the system unusable.
 
@@ -198,7 +198,6 @@ The last line removes the shared index of the info pages. Several packages would
 
 ## Roadmap
 
-- A warning when `emperor remove` deletes something another package still needs
 - Installation on real hardware, by hand from a stage tarball (the kernel config still lacks NVMe support)
 
 ## About MothLinux
