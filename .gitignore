@@ -6,3 +6,5 @@
 /db/
 *.img
 /bin/emperor*
+/bin/cocoon
+/stage/
