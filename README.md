@@ -56,6 +56,7 @@ fetch  ->  verify  ->  build  ->  install
 | `emperor-clean PKG` | Deletes files that only the old version of a package had (called by `emperor-install`) |
 | `emperor-remove PKG` | Deletes the files of an installed package |
 | `moth-enter` | Opens a shell inside the target system |
+| `cocoon` | Packs the target system into one archive, ready to install |
 
 ### emperor
 
@@ -148,6 +149,20 @@ moth-enter
 
 Mounts `/moth`, `/dev` and `/proc` into `/moth/root`, opens a shell there with a clean environment and `EMPEROR_ROOT=/`, and unmounts everything when you exit. Packages built in this shell are built by MothLinux's own toolchain. It needs root.
 
+### cocoon
+
+```sh
+cocoon
+```
+
+Packs `/moth/root` into `/moth/stage/mothlinux-DATE.tar.xz` and writes a SHA256 checksum next to it. The archive holds the whole system with the kernel and the compiler, plus the recipes, emperor and its source code. It is about 160 MB.
+
+- The accounts start clean: `passwd`, `group` and `shadow` come from the `baselayout` recipe, so `root` has no password yet. Set one before the first boot, sphinx refuses empty passwords.
+- Files from `/root`, the temporary directories and the logs, the saved keyboard layout and `resolv.conf` are left out.
+- The archive has no bootloader.
+
+It needs root and GNU tar. Do not install packages while it runs.
+
 ## Recipes
 
 A recipe is a directory `/moth/repo/PKG` with a few plain text files:
@@ -189,18 +204,19 @@ The last line removes the shared index of the info pages. Several packages would
 
 | Path | Purpose |
 | --- | --- |
-| `/moth/src` | The source code of emperor |
-| `/moth/bin` | The compiled emperor programs and `moth-enter` |
+| `/moth/src` | The source code of emperor and cocoon |
+| `/moth/bin` | The compiled emperor programs, `cocoon` and `moth-enter` |
 | `/moth/repo/PKG` | Recipes |
 | `/moth/sources` | Downloaded source archives |
 | `/moth/build/PKG` | Build directory (unpacked sources) |
 | `/moth/pkg/PKG` | Staging directory with the built package |
+| `/moth/stage` | Archives made by `cocoon` |
 | `/moth/root` | The target MothLinux system (default for `EMPEROR_ROOT`) |
 | `/moth/root/var/db/emperor/PKG` | Installed package database (`manifest`, `version`, `etc/`), inside the target system so Moth itself knows what is installed |
 
 ## Roadmap
 
-- Installation on real hardware, by hand from a stage tarball (the kernel config still lacks NVMe support)
+- Installation on real hardware, by hand from the archive that `cocoon` makes (there is no bootloader yet, and the kernel config still lacks NVMe support)
 
 ## About MothLinux
 
